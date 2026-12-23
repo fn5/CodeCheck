@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "status": "complete",
+  "scope": {
+    "root": "src",
+    "snapshot": "Read-only example tree v1",
+    "inventory": "Explicit list from the request",
+    "only": ["CWE-79"]
+  },
+  "plan": [
+    { "id": "S1", "role": "scope", "target": "view.py" },
+    {
+      "id": "H1",
+      "role": "family",
+      "target": "view.py",
+      "cwes": ["CWE-79"],
+      "requiredPaths": ["view.py"]
+    },
+    { "id": "R1", "role": "review", "target": "view.py", "findings": ["F1"] }
+  ],
+  "answers": [
+    {
+      "id": "S1",
+      "state": "complete",
+      "examined": [{ "path": "view.py", "extent": "whole" }],
+      "omissions": []
+    },
+    {
+      "id": "H1",
+      "state": "complete",
+      "examined": [{ "path": "view.py", "extent": "whole" }],
+      "omissions": []
+    },
+    {
+      "id": "R1",
+      "state": "complete",
+      "examined": [{ "path": "view.py", "extent": "whole" }],
+      "omissions": [],
+      "verdicts": { "F1": "open" }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "ruleId": "CC-template-escaping",
+      "kind": "open",
+      "title": "Template escaping depends on deployment settings",
+      "path": "view.py",
+      "line": 14,
+      "cwes": ["CWE-79"],
+      "evidence": "The call at view.py:14 inherits the template configuration.",
+      "unknown": "Is automatic escaping enabled for this template?",
+      "resolve": "Check the effective template setting in the deployment configuration.",
+      "decision": "The setting is outside the review root. No exposure is confirmed."
+    }
+  ],
+  "limitations": [
+    "The example request covers only CWE-79. The threat model was inferred."
+  ]
+}

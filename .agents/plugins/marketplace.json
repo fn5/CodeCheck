@@ -1,7 +1,7 @@
 {
-  "name": "cba-codecheck",
+  "name": "fn5-codecheck",
   "interface": {
-    "displayName": "CBA CodeCheck"
+    "displayName": "CodeCheck (fn5 fork)"
   },
   "plugins": [
     {

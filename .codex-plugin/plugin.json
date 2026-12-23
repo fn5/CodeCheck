@@ -1,19 +1,20 @@
 {
   "name": "codecheck",
-  "version": "0.0.1",
-  "description": "CWE-targeted static application security testing harness with read-only CWE hunts and evidence-backed findings",
+  "version": "0.1.0",
+  "description": "Read-only static security reviews with explicit scope, coverage and triage records.",
   "author": {
-    "name": "Commonwealth Bank of Australia (CBA)"
+    "name": "fn5 (fork of CodeCheck by CommBank)"
   },
   "license": "MIT",
   "keywords": ["cyber", "security", "sast", "cwe", "static-analysis"],
   "skills": "./skills/",
   "interface": {
-    "displayName": "CodeCheck",
-    "shortDescription": "CWE-targeted static application security testing harness with read-only CWE hunts and evidence-backed findings",
-    "developerName": "Commonwealth Bank of Australia (CBA)",
+    "displayName": "CodeCheck (fn5 fork)",
+    "shortDescription": "Read-only static security reviews with explicit scope, coverage and triage records.",
+    "developerName": "fn5",
     "category": "Secure Development, Vulnerability Discovery, and Security Research",
     "capabilities": ["Read"],
-    "brandColor": "#FFCC00"
+    "brandColor": "#102138",
+    "logo": "./assets/icon.png"
   }
 }

@@ -2,12 +2,22 @@
   "private": true,
   "scripts": {
     "lint": "prettier --check .",
-    "fmt": "prettier --write ."
+    "fmt": "prettier --write .",
+    "test": "node --test",
+    "check": "npm run lint && npm test"
   },
   "devDependencies": {
-    "prettier": "3.9.10"
+    "@turingpointde/cvss.js": "2.1.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "prettier": "3.9.10",
+    "yaml": "2.9.1"
   },
   "prettier": {
     "proseWrap": "always"
+  },
+  "name": "fn5-codecheck",
+  "engines": {
+    "node": ">=22"
   }
 }

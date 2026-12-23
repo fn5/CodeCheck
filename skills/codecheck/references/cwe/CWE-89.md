@@ -2,13 +2,8 @@
 
 This file is a placeholder. It shows the layout of a CWE playbook and contains
 no real guidance. Replace each section's placeholder text with guidance for your
-own code. Until you do, this file adds nothing beyond the CWE catalogue.
-
-The orchestrator pastes the full text of this file into the brief of every
-hunter whose family is CWE-89 or one of its ancestors. Give the hunter
-additional, specific guidance that improves its ability to find this weakness.
-Write for static hunting. Hunters set aside scoring, dynamic testing, and
-remediation advice.
+own code. The orchestrator skips this example while it is a placeholder.
+Installed playbooks apply only within the agreed scope.
 
 ## Description
 

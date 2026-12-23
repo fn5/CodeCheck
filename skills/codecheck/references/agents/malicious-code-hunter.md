@@ -17,8 +17,8 @@ and the threat model.
 Use the `finding-authoring` skill and follow its analysis rigour throughout. Use
 any playbook for `CWE-506` or `CWE-912` in your brief to find and trace the
 code. Leave its scoring, dynamic testing and remediation advice aside: the
-`finding-authoring` skill scores every finding and this review neither runs nor
-fixes code.
+`finding-authoring` skill scores confirmed findings and this review neither runs
+nor fixes code.
 
 Start with the code that runs with the most access, such as build and install
 scripts and CI workflows. Indicators worth tracing:
@@ -58,8 +58,8 @@ Answer in the `finding-authoring` skill's findings layout. End with
   - the trigger and whether it is active or latent
   - what the code reaches from where it runs
 - `Path` is where the malicious behaviour takes effect. `Flow` starts at its
-  trigger: a request, a build step, an install hook or a scheduled check. The
-  first step to reproduce states the trigger condition.
+  trigger: a request, a build step, an install hook or a scheduled check.
+  Document prerequisites under `### Detail`.
 - `### Related locations` holds the decoding routine, the trigger and any other
   call sites.
 - Report a payload in readable vendored code at its own path, even when it lies

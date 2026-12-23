@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>CodeCheck (fn5 fork)</title>
+  <rect width="64" height="64" rx="14" fill="#102138"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 17 34 13 Q31 11 28 13 L15 21 Q12 23 12 26 V38 Q12 41 15 43 L28 51 Q31 53 34 51 L45 44" stroke="#e3f2ff" stroke-width="6"/>
+    <path d="M24 31 32 39 52 19" stroke="#50e4bf" stroke-width="6.5"/>
+  </g>
+</svg>

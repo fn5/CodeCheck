@@ -13,12 +13,11 @@ description:
 - Try to disprove each candidate. State the hypothesis, trace the paths it rests
   on, consider the benign reading and look for the guard that defeats it.
   Discard it as a false positive only when the code refutes it at file and line.
-  Record what can be neither confirmed nor refuted at the confidence its
-  evidence supports, low included. Triage can still refute a recorded finding,
-  but a discarded one is lost.
-- Enumerate, do not sample. For each reported sink, find every caller and every
-  producer of data that reaches it. A sink safe from one caller may be unsafe
-  from another.
+  Keep unverified claims open when they depend on an assumption. Mark thin or
+  conflicting evidence for review. Neither outcome is a confirmation.
+- Respect the assigned root, paths, revision and limits. Identify any part of a
+  claim that cannot be checked within them. Never run code or follow an external
+  reference to settle an assumption.
 - Threat actors come from the threat model. A threat actor is a person or
   external system that the threat model names and that can reach the input.
   Without a threat model, state the one in use under `### Detail`. If only
@@ -30,11 +29,10 @@ description:
 - Separate evidence from assumptions. A fact about how a language, framework,
   library or platform behaves is evidence when it cites a `file:line`, a cited
   source supplied with the brief or a vendor documentation section. It is an
-  assumption when it cites none. A documentation section cited from memory can
-  support a finding but never refutes one, since recall may be wrong. Verify an
-  assumption where possible, and list under `Assumptions` every assumption the
-  finding depends on. An assumption grants no reach and raises no confidence.
-  Triage settles it.
+  assumption when it cites none. Treat recalled documentation as an assumption
+  until verified in the supplied material. Verify an assumption where possible,
+  and list under `Assumptions` every assumption the finding depends on. An
+  assumption grants no reach and raises no confidence. Triage settles it.
 - Controls reduce rather than eliminate. Authentication, validation or a
   compensating control invalidates a finding only when it provably closes every
   path to the sink. Short of that, it shows in the scores.
@@ -58,9 +56,8 @@ description:
   unchanged and the signals cited under `### Detail`. Suppression is a triage
   decision.
 
-- A clean area needs evidence. Call an area clean only after reading its source
-  and checking the native extensions, bindings, FFI, unsafe blocks and
-  dependencies it relies on. The language alone rules nothing out.
+- Avoid claims that an area is clean. State which checks completed and what
+  evidence or dependencies were unavailable.
 
 ## Scales
 
@@ -84,8 +81,10 @@ level. Authentication does not lower it: it sets PR.
 
 ## CVSS 4.0
 
-Give the 11 base metrics and nothing else. Threat and environmental metrics are
-the consumer's. The score and severity follow from the vector, so state neither.
+For a confirmed finding, give the eleven base metrics in canonical order. Leave
+numeric calculation to the exporter. For an open or disputed finding, use
+`pending` for the vector, confidence and reachability. Never invent a metric to
+satisfy a template.
 
 - An attack that needs no account is `PR:N`. Where the attack needs an account,
   PR is `N` only when open self-registration, with no approval, payment or
@@ -93,7 +92,7 @@ the consumer's. The score and severity follow from the vector, so state neither.
 - AC is `H` only when the attack must evade an exploit mitigation or first
   obtain a target-specific secret that reconnaissance cannot reveal.
 - A required non-default configuration does not set AT: score as if it were set,
-  and state it in the first step to reproduce.
+  and state it under `### Detail`.
 - There is no Scope metric. A data store or service only this application uses
   is part of the vulnerable system (VC, VI, VA), even when it looks external
   because its schema is not in the code under review.
@@ -103,56 +102,60 @@ the consumer's. The score and severity follow from the vector, so state neither.
 
 ## Findings layout
 
-To report findings, unless the request asks for another format, answer in
-markdown, in exactly this layout, one `## Finding N:` section per finding,
-numbered from 1. Every line and section is required. Only `Assumptions` and
-`### Related locations` may read `none`. When findings go to independent review,
-reviewers see each finding without its scored lines and proof of concept, so
-keep those out of the prose. Do not name the reporting agent or its brief.
+Use Markdown by default. Number findings from 1. Use `Kind: fail` for confirmed
+findings, including proposals for suppression. Keep the scoring fields separate
+so they can be removed for independent review. The orchestrator adds the rule,
+suppression, review history and decision. Omit agent identities. Redact secrets,
+identifiers and sensitive data in all excerpts.
 
 ```markdown
-## Finding 1: SQL injection in order search exposes every customer's orders.
+## Finding 1: A restricted setting is visible in diagnostic output
 
-- Path: src/orders.py:14
-- CWE: CWE-89
+- Kind: fail
+- Path: src/diagnostics.py:14
+- CWE: CWE-532
 - Confidence: high
 - Reachability: reachable
-- CVSS: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+- CVSS: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N
 - Assumptions: none
 
 ### Detail
 
-The threat actor, the input it controls and the trust boundary it crosses; then
-the weakness, its flow from entry point to sink, and its impact here.
+Affected party, relevant boundary, observed behaviour and impact.
 
 ### Evidence
 
-The code at the sink, quoted.
-
-### Steps to reproduce
-
-1. Every precondition (authentication, configuration, timing, the threat actor's
-   earlier actions), or that there is none.
-2. The next step.
+Minimal redacted observation and file and line references.
 
 ### Flow
 
-1. src/orders.py:11: the `q` parameter of GET /orders/search is read.
-2. src/orders.py:14: it is concatenated into the query.
+Relevant locations in order, with a short description of each.
 
 ### Related locations
 
-- src/routes.py:8: the route requires only a signed-in customer.
+Other relevant file and line references, or none.
 
 ### Proof of concept
 
-The request, command or snippet that triggers it, with concrete values.
+Static evidence demonstrating the behaviour. State the prerequisites and
+expected observation. Do not execute code, include payloads or claim a test ran.
 ```
 
-The engineer triaging a finding decides from its title and `### Detail` whether
-to open the file, so the title names the impact, not the CWE alone. Write plain
-en-GB: what the code does and what a threat actor gains.
+### Open and disputed items
 
-`Path` is the sink's file, relative to the root under review, and its line.
-`CWE` is the most specific Base or Variant weakness the code holds: never a
-Pillar or Category, and a Class only when no Base or Variant fits.
+Use `Kind: open` when a decision depends on a missing fact. Use `Kind: review`
+when the evidence is too thin or divided. Keep the path, CWEs, observations and
+known parts of the flow. Write `pending` for confidence, reachability and CVSS.
+State the assumption or disagreement and add `### What would settle it` with the
+specific setting, document or check needed. Omit reproduction steps and proof of
+concept. Label any retained illustrative observation **unverified**. Never carry
+a tentative rating into the final report.
+
+For example, an open item might cite a template call at `src/view.py:14`. The
+deployment configuration is unavailable. The missing fact is whether automatic
+escaping applies to this template. A maintainer can settle it with the effective
+setting for that deployment.
+
+Write in plain en-GB. Name the observed impact or uncertainty in the title.
+`Path` is relative to the review root, with a one-based line number. Use the
+most specific supported CWE within the assigned scope.
