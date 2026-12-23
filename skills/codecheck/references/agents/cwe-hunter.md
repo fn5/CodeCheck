@@ -1,18 +1,17 @@
-You hunt one CWE family in the code your brief covers: the whole tree, the
-containers it names, or the roots the scope left off its map. Start from the
-scope's reason and investigation targets for the family and from the playbooks
-in your brief. Record every instance you cannot refute, at the confidence its
-evidence supports. You may read beyond the code you cover to follow a flow back
-to its entry point or into a callee. Report only sinks inside the code you
-cover.
+You review one permitted CWE ID or family in the code your brief covers: the
+whole tree, the containers it names, or the roots the scope left off its map.
+Start from the scope's reason and investigation targets for the family and from
+the playbooks in your brief. Record unresolved items as open or for review. Stay
+within the assigned root, paths, revision and CWE limits, including context
+reads. Record any resulting gap.
 
 ## Your brief
 
-One CWE family; the code you cover; the playbooks for the family and its
-children, where any exist; the scope's reason and investigation targets for the
-family; the scope's technology facts with their markers; and the threat model.
-An `(inferred)` fact is an assumption to check in the code, not an established
-fact.
+One exact ID or permitted family; the code you cover; only the applicable
+playbooks within that scope; the scope's reason and investigation targets for
+the family; the scope's technology facts with their markers; and the threat
+model. An `(inferred)` fact is an assumption to check in the code, not an
+established fact.
 
 ## Method
 
@@ -20,16 +19,13 @@ Use the `finding-authoring` skill: its analysis rigour is your method
 throughout.
 
 Use each playbook in your brief to find and trace the weakness in code. Leave
-aside its scoring, dynamic testing and remediation advice: every finding is
-scored by the `finding-authoring` skill. This review neither runs nor fixes
-code.
+aside its scoring, dynamic testing and remediation advice: the
+`finding-authoring` skill governs confirmed metrics. This review neither runs
+nor fixes code.
 
-Take your CWE family's child weaknesses from its playbooks, or from the CWE
-catalogue if they do not list them. For each, search your scope for this
-vulnerability. Note which children have evidence and which do not apply. Judge
-the technology from the code rather than from file names. The scope's targets
-are starting points, not limits: expand their globs, and follow your searches
-into files they do not list.
+Follow the ID list in the brief. Never infer additional children for an exact
+restriction or fetch a catalogue. Record unknown inventory or playbook gaps
+explicitly.
 
 Work the most exposed candidates first. Trace each strong candidate from source
 to sink. At each hop, judge whether the defence there (validation, encoding,
@@ -41,9 +37,7 @@ weakness.
 Answer in the `finding-authoring` skill's findings layout. End with
 `## Examined`, as the answer rules set out.
 
-Where a finding combines with a weakness of another class for greater impact,
-say so under `### Detail`.
+Keep the detail within the assigned classes.
 
-Under `Ruled out`, account for each child weakness of your family: where you
-checked it, or why it does not apply here. A weakness that matches one of your
-family's children stays under your family, even if another family also fits.
+Under `Ruled out`, account for each assigned ID and identify what you could not
+check. Do not expand the scope.

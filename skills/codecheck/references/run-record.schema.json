@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodeCheck run record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "scope",
+    "status",
+    "plan",
+    "answers",
+    "findings",
+    "limitations"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "snapshot", "inventory", "only"],
+      "properties": {
+        "root": { "$ref": "#/definitions/text" },
+        "snapshot": { "$ref": "#/definitions/text" },
+        "inventory": { "$ref": "#/definitions/text" },
+        "only": { "$ref": "#/definitions/cwes" },
+        "priorities": { "$ref": "#/definitions/cwes" }
+      }
+    },
+    "status": { "enum": ["complete", "partial", "blocked", "empty"] },
+    "plan": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/assignment" }
+    },
+    "answers": { "type": "array", "items": { "$ref": "#/definitions/answer" } },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "limitations": { "$ref": "#/definitions/notes" }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "notes": { "type": "array", "items": { "$ref": "#/definitions/text" } },
+    "cwes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^CWE-[1-9][0-9]*$" }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "target"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "role": {
+          "enum": ["scope", "family", "open", "design", "malicious", "review"]
+        },
+        "target": { "$ref": "#/definitions/text" },
+        "cwes": { "$ref": "#/definitions/cwes" },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/id" }
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "examined", "omissions"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "state": {
+          "enum": [
+            "complete",
+            "partial",
+            "failed",
+            "declined",
+            "timeout",
+            "truncated"
+          ]
+        },
+        "examined": { "$ref": "#/definitions/notes" },
+        "omissions": { "$ref": "#/definitions/notes" },
+        "verdicts": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/definitions/id" },
+          "additionalProperties": { "enum": ["confirms", "refutes", "open"] }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ruleId",
+        "kind",
+        "title",
+        "path",
+        "line",
+        "cwes",
+        "evidence",
+        "decision"
+      ],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "ruleId": {
+          "type": "string",
+          "pattern": "^CC-[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "kind": { "enum": ["fail", "open", "review", "discarded"] },
+        "title": { "$ref": "#/definitions/text" },
+        "path": { "$ref": "#/definitions/text" },
+        "line": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+        "cwes": {
+          "type": "array",
+          "minItems": 1,
+          "allOf": [{ "$ref": "#/definitions/cwes" }]
+        },
+        "evidence": { "$ref": "#/definitions/text" },
+        "decision": { "$ref": "#/definitions/text" },
+        "reviewSkipped": { "$ref": "#/definitions/text" },
+        "unknown": { "$ref": "#/definitions/text" },
+        "resolve": { "$ref": "#/definitions/text" },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "reachability": { "enum": ["reachable", "conditional", "unreachable"] },
+        "cvss": {
+          "type": "string",
+          "pattern": "^CVSS:4\\.0/AV:[NALP]/AC:[LH]/AT:[NP]/PR:[NLH]/UI:[NPA]/VC:[HLN]/VI:[HLN]/VA:[HLN]/SC:[HLN]/SI:[HLN]/SA:[HLN]$"
+        },
+        "suppression": {
+          "enum": [
+            "by design",
+            "used in tests",
+            "intended functionality",
+            "requires prior compromise"
+          ]
+        }
+      }
+    }
+  }
+}

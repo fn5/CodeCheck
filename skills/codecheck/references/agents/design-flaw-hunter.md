@@ -39,8 +39,7 @@ tracing are:
   bypass
 
 Trace each promising lead from the entry point to the point where the assumption
-fails. Work out the request sequence or input that demonstrates it: that is its
-proof of concept.
+fails. Document the static evidence and any uncertainty.
 
 ## Your answer
 
@@ -55,9 +54,7 @@ Answer in the `finding-authoring` skill's findings layout. End with
 - Report a chain as one finding at its final sink, even when its links are
   reported elsewhere or are not weaknesses alone. `### Detail` names each link
   and what it gives the next. `### Related locations` holds the other links.
-- For a race, `### Steps to reproduce` states the concurrency it needs and
-  `### Related locations` holds its other half. If the code alone cannot show
-  the race is winnable, give the confidence the evidence supports and state the
-  timing assumption under `### Detail`.
+- For a race, state timing prerequisites under `### Detail` and cite both
+  locations. If the evidence cannot settle the timing assumption, keep it open.
 - Do not report an implementation bug you meet along the way. Name its location
   under `### Ruled out`, so the orchestrator can brief another hunter on it.
