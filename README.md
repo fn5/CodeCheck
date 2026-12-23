@@ -1,7 +1,8 @@
 # CodeCheck
 
-> [!IMPORTANT] **[fn5/CodeCheck](https://github.com/fn5/CodeCheck) is an
-> independent fork of
+> [!IMPORTANT]
+>
+> **[fn5/CodeCheck](https://github.com/fn5/CodeCheck) is an independent fork of
 > [CodeCheck by CommBank](https://github.com/Commonwealth-Bank-of-Australia/CodeCheck).**
 > This fork uses the `fn5-codecheck` marketplace. Changes here are maintained
 > separately from the original release.
@@ -196,11 +197,36 @@ the run count because of this approach.
 
 ### Diff-aware reviews
 
-When your prompt includes a pull request, commit, branch or uncommitted work,
-CodeCheck can run a diff-aware review. It resolves the change to a baseline
-commit (by default the merge base with the default branch) and reports only
-findings on data flows the change affects. These include flows whose source and
-sink did not change. The change's head commit must be checked out.
+Each change review starts by choosing a comparison. Committed reviews read
+pinned Git objects, so staged or unstaged edits in the checkout cannot replace
+the requested revision. Reviewers use the base for deleted files.
+
+| Request             | What gets compared                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| One commit          | Parent to commit. A root uses the empty tree. Choose the parent for a merge.       |
+| PR or branch        | Merge base with the actual PR target or selected branch target to the pinned head. |
+| Explicit range      | The two specified commits.                                                         |
+| Uncommitted changes | HEAD to working files, plus non-ignored untracked files.                           |
+| Staged changes      | HEAD to the index only.                                                            |
+
+To preview a comparison yourself, set `CODECHECK` to the absolute path of your
+trusted plugin clone. Run from the directory you want to review in a sandbox.
+The helper needs Git and Node 22+ and uses no npm packages.
+
+```sh
+scope="$CODECHECK/skills/codecheck/scripts/scope.mjs"
+node "$scope" commit HEAD
+node "$scope" branch origin/main HEAD
+node "$scope" local
+node "$scope" staged
+```
+
+Each command prints JSON to standard output. The helper never checks out or
+fetches code. A missing revision or ambiguous merge fails explicitly. Compare
+the entire local manifest before and after a review to check for drift. The
+token covers changed files only. See the
+[Git procedure](skills/codecheck/references/git-scope.md) for PRs, unsupported
+local configurations, snapshot limits and the fallback when Node is unavailable.
 
 ### CodeCheck guardrails
 
