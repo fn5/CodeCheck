@@ -9,26 +9,32 @@
   },
   "plan": [
     { "id": "S1", "role": "scope", "target": "view.py" },
-    { "id": "H1", "role": "family", "target": "view.py", "cwes": ["CWE-79"] },
+    {
+      "id": "H1",
+      "role": "family",
+      "target": "view.py",
+      "cwes": ["CWE-79"],
+      "requiredPaths": ["view.py"]
+    },
     { "id": "R1", "role": "review", "target": "view.py", "findings": ["F1"] }
   ],
   "answers": [
     {
       "id": "S1",
       "state": "complete",
-      "examined": ["view.py (whole)"],
+      "examined": [{ "path": "view.py", "extent": "whole" }],
       "omissions": []
     },
     {
       "id": "H1",
       "state": "complete",
-      "examined": ["view.py (whole)"],
+      "examined": [{ "path": "view.py", "extent": "whole" }],
       "omissions": []
     },
     {
       "id": "R1",
       "state": "complete",
-      "examined": ["view.py (whole)"],
+      "examined": [{ "path": "view.py", "extent": "whole" }],
       "omissions": [],
       "verdicts": { "F1": "open" }
     }

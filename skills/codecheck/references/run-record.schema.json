@@ -63,6 +63,11 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "$ref": "#/definitions/id" }
+        },
+        "requiredPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/text" }
         }
       }
     },
@@ -82,7 +87,21 @@
             "truncated"
           ]
         },
-        "examined": { "$ref": "#/definitions/notes" },
+        "examined": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "extent"],
+            "properties": {
+              "path": { "$ref": "#/definitions/text" },
+              "extent": {
+                "type": "string",
+                "pattern": "^(whole|search|lines [1-9][0-9]*-[1-9][0-9]*)$"
+              }
+            }
+          }
+        },
         "omissions": { "$ref": "#/definitions/notes" },
         "verdicts": {
           "type": "object",

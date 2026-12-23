@@ -23,11 +23,17 @@ from the **installed** plugin. The example is synthetic.
   survey, `family` with `cwes` for each specialist, and `review` with `findings`
   for a reviewer batch. Broad reviews also require `open`, `design` and
   `malicious` passes. Track follow-ups separately with the appropriate role.
-- Add matching `answers` by assignment ID. Include `state`, `examined` paths
-  with ranges and `omissions` with reasons. If a task never replied, leave its
-  plan row intact. Use a known host outcome such as `declined`, `timeout` or
-  `truncated` when available. Never invent a completion. Review answers include
-  `verdicts` keyed by finding ID, with values `confirms`, `refutes` or `open`.
+  Include `requiredPaths` for files assigned for a full read. Use exact
+  root-relative paths, without globs.
+- Add matching `answers` by assignment ID. Include `state`, `examined` and
+  `omissions` with reasons. Each examined entry contains `path` and `extent`.
+  Use `whole`, `search` or a one-based inclusive range such as `lines 5-20`.
+  Repeat an entry for disjoint ranges. A search alone cannot complete an
+  assignment. Reviewer reads must cover the cited lines. If a task never
+  replied, leave its plan row intact. Use a known host outcome such as
+  `declined`, `timeout` or `truncated` when available. Never invent a
+  completion. Review answers include `verdicts` keyed by finding ID, with values
+  `confirms`, `refutes` or `open`.
 - Set `status` to `complete`, `partial`, `blocked` or `empty` using the report
   rules. Include the threat model, exclusions, skipped work, unread paths and
   material assumptions in `limitations`. A missing final answer is incomplete.

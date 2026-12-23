@@ -191,6 +191,7 @@ test("confirmed results preserve external proposals and compute CVSS-B from the 
   const f = r.findings[0];
   f.suppression = "used in tests";
   f.path = "test folder/foo#1%.py";
+  r.answers[2].examined[0].path = f.path;
   const [result] = sarif(r).runs[0].results;
   assert.equal(result.kind, "fail");
   assert.deepEqual(result.suppressions, [
@@ -276,3 +277,20 @@ if (process.env.SARIF_SCHEMA) {
     assert.equal(valid.errors[0].params.missingProperty, "kind");
   });
 }
+
+test("coverage belongs to the specific assignment, path and line range", () => {
+  const r = record();
+  const file = r.answers[1].examined[0];
+  file.extent = "lines 1-20";
+  incomplete(r, /H1 missing whole file/);
+  file.extent = "whole";
+  const review = r.answers[2].examined[0];
+  review.extent = "search";
+  incomplete(r, /R1 no coverage/);
+  review.extent = "lines 1-13";
+  incomplete(r, /R1 missing cited line for F1/);
+  review.extent = "lines 14-15";
+  assert.equal(check(r).status, "complete");
+  review.extent = "lines 15-14";
+  assert.throws(() => check(r), /invalid line range/);
+});

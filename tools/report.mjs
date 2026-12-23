@@ -53,6 +53,30 @@ function checkFinding(f) {
   }
 }
 
+function coverage(task, answer, gaps) {
+  const reads = new Map();
+  for (const { path, extent } of answer?.examined ?? []) {
+    uri(path);
+    if (extent === "search") continue;
+    if (!reads.has(path)) reads.set(path, []);
+    if (extent === "whole") reads.get(path).push([1, Infinity]);
+    else {
+      const [start, end] = extent.slice(6).split("-").map(Number);
+      if (start > end || !Number.isSafeInteger(end))
+        throw new Error(task.id + " invalid line range");
+      reads.get(path).push([start, end]);
+    }
+  }
+  if (answer && !reads.size) gaps.push(task.id + " no coverage");
+  for (const path of task.requiredPaths ?? []) {
+    uri(path);
+    if (!reads.get(path)?.some(([, end]) => end === Infinity)) {
+      gaps.push(task.id + " missing whole file: " + path);
+    }
+  }
+  return reads;
+}
+
 // Reconcile a declared plan against actual replies. A missing row cannot count as a pass.
 export function check(record) {
   if (!validate(record)) {
@@ -100,10 +124,10 @@ export function check(record) {
       p.cwes.forEach((id) => assigned.add(id));
     } else if (p.cwes) throw new Error(p.id + " unexpected CWEs");
     const a = answers.get(p.id);
+    const reads = coverage(p, a, gaps);
     if (!a) gaps.push(p.id + " missing answer");
     else {
       if (a.state !== "complete") gaps.push(p.id + " " + a.state);
-      if (!a.examined.length) gaps.push(p.id + " no coverage");
       if (a.omissions.length) gaps.push(p.id + " omissions");
     }
     if (p.role !== "review") {
@@ -119,6 +143,12 @@ export function check(record) {
     }
     for (const id of p.findings) {
       if (!byFinding.has(id)) throw new Error(p.id + " unknown finding " + id);
+      const { path, line } = byFinding.get(id);
+      if (
+        !reads.get(path)?.some(([start, end]) => start <= line && line <= end)
+      ) {
+        gaps.push(p.id + " missing cited line for " + id);
+      }
       reviewed.add(id);
       if (!Object.hasOwn(verdicts, id))
         gaps.push(p.id + " missing verdict for " + id);

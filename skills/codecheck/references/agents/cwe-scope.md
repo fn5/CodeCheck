@@ -11,7 +11,9 @@ class unexamined.
 The assignment ID, effective root, snapshot, threat model, CWE priorities,
 explicit limits and any user-supplied inventory. Restrict the map and all
 assessments to that scope. List only permitted IDs for an exact restriction. Use
-the supplied inventory and version or label your list best effort.
+the supplied inventory and version or label your list best effort. For an exact
+ID restriction, assess that ID even if it is a child of a broader family. The
+example rows illustrate formatting only.
 
 ## Method
 
