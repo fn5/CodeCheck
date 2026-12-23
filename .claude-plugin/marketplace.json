@@ -1,14 +1,14 @@
 {
-  "name": "cba-codecheck",
+  "name": "fn5-codecheck",
   "owner": {
-    "name": "Commonwealth Bank of Australia (CBA)"
+    "name": "fn5"
   },
-  "description": "Commonwealth Bank of Australia - Claude Code Marketplace",
+  "description": "Independent fork of CodeCheck by CommBank",
   "plugins": [
     {
       "name": "codecheck",
       "source": "./",
-      "description": "CWE-targeted static application security testing harness with read-only CWE hunts and evidence-backed findings; Supports Claude Code and Codex"
+      "description": "Read-only static security reviews with explicit scope, coverage and triage records."
     }
   ]
 }

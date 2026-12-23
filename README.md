@@ -1,6 +1,12 @@
 # CodeCheck
 
-> [!IMPORTANT]
+> [!IMPORTANT] **[fn5/CodeCheck](https://github.com/fn5/CodeCheck) is an
+> independent fork of
+> [CodeCheck by CommBank](https://github.com/Commonwealth-Bank-of-Australia/CodeCheck).**
+> This fork uses the `fn5-codecheck` marketplace. Changes here are maintained
+> separately from the original release.
+>
+> **Original release notice from Commonwealth Bank of Australia**
 >
 > - CodeCheck by CommBank is published by Commonwealth Bank of Australia (CBA)
 >   as a one-time open-source release for businesses to evaluate, adapt and use
@@ -28,24 +34,21 @@
 >   applicable licence. To the maximum extent permitted by law, CBA excludes
 >   liability arising from or in connection with CodeCheck or its use.
 
-CodeCheck is a Claude Code and Codex plugin that runs an LLM (AI) powered static
-security review of source code. Use it to find candidate vulnerabilities in
-open-source software or code you own. You can give it a source tree, branch,
-commit or pull request, and it returns you suspected findings inside your coding
-agent. Each finding includes the data flow from source to sink, the verdict of
-an independent reviewer sub-agent and a CVSS 4.0 vector.
+CodeCheck is a Claude Code and Codex plugin for static security reviews of code
+you own or are authorised to review. It returns a Markdown report in your
+session. The report records the revision and paths reviewed, unfinished work,
+independent review decisions and unresolved questions.
 
-To ensure CBA can consistently benchmark new AI powered security capabilities an
-internal vulnerability evaluation framework was developed. Over the past 6
-months we have consistently benchmarked similar capabilities using this
-framework. Our CodeCheck harness configured for CBA’s environment consistently
-outperformed similar capabilities, generally identifying 10-15% more
-vulnerabilities in a single run.
+This fork adds [Git scope checks](#diff-aware-reviews) and an optional
+[report validator and SARIF exporter](#output). See the
+[verification plan](docs/verification.md) for the cases the tests cover. The
+upstream benchmark describes CBA's internal environment. This fork has no
+measured detection rate.
 
 ## Prerequisites
 
 - Claude Code or Codex.
-- A local clone of this repository, or of your fork.
+- A local clone of [this fork](https://github.com/fn5/CodeCheck).
 - An isolated runtime environment to run reviews in. See
   [Run CodeCheck in a sandbox](#run-codecheck-in-a-sandbox).
 - Authorisation to review the code. A review sends the code to your model
@@ -66,26 +69,36 @@ Before you run CodeCheck:
 - Find out which safeguards apply to you. They vary by model, plan and platform.
 - If safeguards interrupt your reviews, apply to your provider's security
   verification program, where one exists (terms vary by provider and platform).
-- Treat code covered by a declined or cut-short sub-agent as not reviewed. The
-  report may not say a sub-agent was declined.
+- Treat code covered by a declined or cut-short sub-agent as not reviewed. Check
+  the host logs against the report. A missing final report means an incomplete
+  run.
 
 ## Install the CodeCheck plugin
 
-This repository is also a plugin marketplace named `cba-codecheck`. Add your
-clone as a local marketplace, then install the `codecheck` plugin from it.
+This repository is also a plugin marketplace named `fn5-codecheck`. Add your
+clone as a local marketplace, then install the `codecheck` plugin from it. If
+you already use the upstream plugin, disable that copy in the session to avoid
+two skills with the same name.
+
+```sh
+git clone https://github.com/fn5/CodeCheck.git
+cd CodeCheck
+```
+
+Run the commands for your host from this directory.
 
 Claude Code:
 
 ```sh
-claude plugin marketplace add /path/to/clone
-claude plugin install codecheck@cba-codecheck
+claude plugin marketplace add "$PWD"
+claude plugin install codecheck@fn5-codecheck
 ```
 
 Codex:
 
 ```sh
-codex plugin marketplace add /path/to/clone
-codex plugin add codecheck@cba-codecheck
+codex plugin marketplace add "$PWD"
+codex plugin add codecheck@fn5-codecheck
 ```
 
 ## Run a review
@@ -323,12 +336,12 @@ findings into tickets.
 
 ## Support and security
 
-CodeCheck is a public release by CBA (Commonwealth Bank of Australia). You can
-clone or fork the repository and build on it in your own copy.
+This fork builds on the [original MIT-licensed release](LICENSE.txt) by
+Commonwealth Bank of Australia. For non-sensitive contributions, target
+[`fn5/CodeCheck`](https://github.com/fn5/CodeCheck) when opening a pull request.
 
-To report a bug please open an issue in the CodeCheck GitHub repository. Please
-do not report security vulnerabilities in public issues, use our public
-disclosure process described in [SECURITY.md](SECURITY.md) instead.
+Keep security reports and reviewed source private. See
+[SECURITY.md](SECURITY.md) for disclosure guidance.
 
 ## Repository layout
 
@@ -338,9 +351,9 @@ disclosure process described in [SECURITY.md](SECURITY.md) instead.
 | `skills/codecheck/references/agents/` | The prompt for each sub-agent                                       |
 | `skills/codecheck/references/cwe/`    | CWE playbooks. `CWE-89.md` is a placeholder showing the layout      |
 | `skills/finding-authoring/SKILL.md`   | Rules for testing, scoring and writing up findings                  |
-| `.claude-plugin/`                     | The Claude Code plugin manifest and the `cba-codecheck` marketplace |
+| `.claude-plugin/`                     | The Claude Code plugin manifest and the `fn5-codecheck` marketplace |
 | `.codex-plugin/`                      | The Codex plugin manifest                                           |
-| `.agents/plugins/`                    | The Codex `cba-codecheck` marketplace                               |
+| `.agents/plugins/`                    | The Codex `fn5-codecheck` marketplace                               |
 
 Claude Code and Codex read the same skills. Only the plugin and marketplace
 manifests differ. Keep the 2 marketplace files in step.
