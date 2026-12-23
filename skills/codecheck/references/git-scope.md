@@ -25,10 +25,12 @@ Node.
 ## Git fallback
 
 Resolve each revision with
-`git rev-parse --verify --end-of-options "REV^{commit}"`. Use the parent headers
-of the actual commit object to distinguish a root from missing history. Compute
-the empty tree ID with `git hash-object -t tree --stdin` on empty input. For a
-PR or branch require exactly one result from `git merge-base --all TARGET HEAD`.
+`git rev-parse --verify --end-of-options "REV^{commit}"`. Treat warnings as
+unresolved, even when Git returns an ID. For a shared tag and branch name, use a
+fully qualified ref such as `refs/heads/release`. Use the parent headers of the
+actual commit object to distinguish a root from missing history. Compute the
+empty tree ID with `git hash-object -t tree --stdin` on empty input. For a PR or
+branch require exactly one result from `git merge-base --all TARGET HEAD`.
 
 Use
 `git diff --no-ext-diff --no-textconv --no-renames --relative --name-status -z BASE HEAD -- .`

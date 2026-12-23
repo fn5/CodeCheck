@@ -1,5 +1,5 @@
 // Run from the review directory. Only emit metadata, never source text.
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, lstatSync, readlinkSync } from "node:fs";
 import { join } from "node:path";
@@ -27,11 +27,13 @@ function git(...args) {
 }
 
 function gitWithInput(input, ...args) {
-  const bytes = execFileSync(
+  const result = spawnSync(
     "git",
     [
       "--no-pager",
       "--literal-pathspecs",
+      "-c",
+      "core.warnAmbiguousRefs=true",
       "-c",
       "core.fsmonitor=false",
       "-c",
@@ -40,9 +42,15 @@ function gitWithInput(input, ...args) {
     ],
     { env, input, maxBuffer: 64 * 1024 * 1024, stdio: "pipe" },
   );
+  if (result.error) throw result.error;
+  // Git may pick a tag over a same-named branch and still exit successfully.
+  const diagnostic = result.stderr.toString().trim();
+  if (result.status !== 0 || diagnostic) {
+    throw new Error(diagnostic || "Git could not resolve " + args[0]);
+  }
   // Reject undecodable paths instead of returning two different names as one.
   return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-    bytes,
+    result.stdout,
   );
 }
 
@@ -98,7 +106,11 @@ function endpoints(mode, args) {
       };
     }
     const parent = Number(args[2] ?? 1);
-    if (!Number.isInteger(parent) || !parents[parent - 1])
+    if (
+      String(parent) !== (args[2] ?? "1") ||
+      !Number.isInteger(parent) ||
+      !parents[parent - 1]
+    )
       throw new Error("Invalid parent number");
     return { base: commit(parents[parent - 1]), head, parent };
   }
@@ -206,9 +218,6 @@ try {
     args[0] === "--help" ? usage : JSON.stringify(await scope(args), null, 2),
   );
 } catch (error) {
-  console.error(
-    "Unresolved scope:",
-    error.stderr?.toString().trim() || error.message,
-  );
+  console.error("Unresolved scope:", error.message);
   process.exitCode = 1;
 }

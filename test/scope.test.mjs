@@ -182,3 +182,28 @@ test("unknown revisions, ambiguous arguments and unsafe local comparisons fail c
   assert.throws(() => scope("local"), /content filters/);
   assert.equal(scope("commit", "HEAD").count, 1);
 });
+
+test("a tag and branch with the same name cannot silently select the wrong revision", (t) => {
+  const { git, commit, root, scope } = fixture(t);
+  git("tag", "release", root);
+  const tip = commit("next.txt");
+  git("branch", "release", tip);
+  git("config", "core.warnAmbiguousRefs", "false");
+  assert.throws(() => scope("commit", "release"), /ambiguous/);
+  assert.equal(scope("commit", "refs/heads/release").head, tip);
+  assert.equal(scope("commit", "refs/tags/release").head, root);
+});
+
+test("unresolved conflicts block local and staged modes but leave committed reads available", (t) => {
+  const { git, write, scope, root } = fixture(t);
+  git("switch", "-qc", "other");
+  write("common.txt", "other\n");
+  git("commit", "-qam", "other");
+  git("switch", "-q", "main");
+  write("common.txt", "main\n");
+  git("commit", "-qam", "main");
+  assert.throws(() => git("merge", "other"));
+  assert.throws(() => scope("staged"), /Unresolved index/);
+  assert.throws(() => scope("local"), /Unresolved index/);
+  assert.equal(scope("commit", "HEAD").base, root);
+});
