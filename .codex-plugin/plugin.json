@@ -13,6 +13,8 @@
     "shortDescription": "Read-only static security reviews with explicit scope, coverage and triage records.",
     "developerName": "fn5",
     "category": "Secure Development, Vulnerability Discovery, and Security Research",
-    "capabilities": ["Read"]
+    "capabilities": ["Read"],
+    "brandColor": "#102138",
+    "logo": "./assets/icon.png"
   }
 }

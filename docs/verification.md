@@ -33,3 +33,18 @@ The priorities below address review reliability. Each has an acceptance check.
 These checks concern scope and reporting. Evaluating detection quality requires
 a separate authorised benchmark with known outcomes, human adjudication,
 repeated runs and recorded model versions, time and cost.
+
+## Plugin packaging
+
+From a clean checkout, use disposable profiles in both hosts. Follow the README
+install steps and confirm both skills are discoverable. Compare the installed
+`skills/` directory with the checkout, including the scope helper, JSON schema
+and example. In Claude Code, `claude plugin validate .` checks the marketplace
+and listing assets.
+
+The shared icon is drawn in [assets/codecheck.svg](../assets/codecheck.svg).
+Regenerate the 512-pixel listing PNG with an FFmpeg build that supports librsvg.
+
+```sh
+ffmpeg -i assets/codecheck.svg -frames:v 1 -y assets/icon.png
+```

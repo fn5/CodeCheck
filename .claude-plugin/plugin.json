@@ -7,5 +7,6 @@
     "name": "fn5 (fork of CodeCheck by CommBank)"
   },
   "license": "MIT",
-  "keywords": ["cyber", "security", "sast", "cwe", "static-analysis"]
+  "keywords": ["cyber", "security", "sast", "cwe", "static-analysis"],
+  "icon": "./assets/icon.png"
 }

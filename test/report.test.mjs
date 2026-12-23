@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import Ajv from "ajv";
+import addFormats from "ajv-formats";
 import { check, sarif } from "../tools/report.mjs";
 
 const example = JSON.parse(
@@ -261,9 +262,7 @@ test("CLI reads stdin and distinguishes invalid, incomplete and complete input",
 if (process.env.SARIF_SCHEMA) {
   test("SARIF 2.1.0 schema accepts all exported kinds and requires the suppression kind", () => {
     const schema = JSON.parse(readFileSync(process.env.SARIF_SCHEMA, "utf8"));
-    const valid = new Ajv({ strict: false, validateFormats: false }).compile(
-      schema,
-    );
+    const valid = addFormats(new Ajv({ strict: false })).compile(schema);
     const proposal = confirmed();
     proposal.findings[0].suppression = "used in tests";
     const review = record();
